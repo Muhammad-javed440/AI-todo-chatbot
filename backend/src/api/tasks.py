@@ -6,7 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session
 from typing import List, Optional
 from uuid import UUID
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_serializer
+from datetime import datetime
 
 from src.core.database import get_session
 from src.core.repositories.task_repository import TaskRepository
@@ -31,8 +32,8 @@ class TaskUpdate(BaseModel):
 
 class TaskResponse(BaseModel):
     """Response model for a task."""
-    id: UUID
-    user_id: UUID
+    id: str
+    user_id: str
     title: str
     description: Optional[str]
     status: TaskStatus
@@ -42,6 +43,20 @@ class TaskResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+    @classmethod
+    def from_task(cls, task: Task) -> 'TaskResponse':
+        """Create TaskResponse from Task model with proper serialization."""
+        return cls(
+            id=str(task.id),
+            user_id=str(task.user_id),
+            title=task.title,
+            description=task.description,
+            status=task.status,
+            created_at=task.created_at.isoformat(),
+            completed_at=task.completed_at.isoformat() if task.completed_at else None,
+            updated_at=task.updated_at.isoformat()
+        )
 
 
 # Dependency: Get Task Service
@@ -90,7 +105,7 @@ async def create_task(
             title=task_data.title,
             description=task_data.description
         )
-        return task
+        return TaskResponse.from_task(task)
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -129,7 +144,7 @@ async def list_tasks(
         limit=limit,
         offset=offset
     )
-    return tasks
+    return [TaskResponse.from_task(task) for task in tasks]
 
 
 @router.get(
@@ -162,7 +177,7 @@ async def get_task(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Task not found"
         )
-    return task
+    return TaskResponse.from_task(task)
 
 
 @router.patch(
@@ -204,7 +219,7 @@ async def update_task(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Task not found"
             )
-        return task
+        return TaskResponse.from_task(task)
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -242,7 +257,7 @@ async def complete_task(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Task not found"
         )
-    return task
+    return TaskResponse.from_task(task)
 
 
 @router.delete(
