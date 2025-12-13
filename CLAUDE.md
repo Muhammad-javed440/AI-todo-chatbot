@@ -1,3 +1,4 @@
+
 # Claude Code Rules
 
 This file is generated during init for the selected agent.
@@ -208,3 +209,10 @@ Wait for consent; never auto-create ADRs. Group related decisions (stacks, authe
 
 ## Code Standards
 See `.specify/memory/constitution.md` for code quality, testing, performance, security, and architecture principles.
+
+## Active Technologies
+- Python 3.11+ (backend), Node.js 20+ / TypeScript 5+ (frontend) + FastAPI 0.104+, SQLModel 0.0.14+, Next.js 14+, OpenAI Python SDK 1.3+, OpenAI Agents SDK (latest), MCP SDK (latest), Better-Auth (latest) (001-ai-todo-chatbot)
+- PostgreSQL 15+ (relational data), Redis 7+ (session/cache), file storage for conversation logs (001-ai-todo-chatbot)
+
+## Recent Changes
+- 001-ai-todo-chatbot: Added Python 3.11+ (backend), Node.js 20+ / TypeScript 5+ (frontend) + FastAPI 0.104+, SQLModel 0.0.14+, Next.js 14+, OpenAI Python SDK 1.3+, OpenAI Agents SDK (latest), MCP SDK (latest), Better-Auth (latest)
