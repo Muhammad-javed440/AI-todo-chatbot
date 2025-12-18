@@ -14,6 +14,7 @@ hiredis==2.2.3
 
 # AI Integrations
 openai==1.3.5  # For both Gemini (chat) and OpenAI (STT/TTS)
+anthropic==0.39.0  # For Claude API
 
 # Date & Time Parsing
 dateparser==1.2.0

@@ -5,7 +5,8 @@ Represents user tasks with status tracking and lifecycle management.
 from __future__ import annotations
 
 from sqlmodel import SQLModel, Field, Relationship
-from typing import Optional, TYPE_CHECKING
+from sqlalchemy import Column, JSON
+from typing import Optional, TYPE_CHECKING, List
 from datetime import datetime
 from uuid import UUID, uuid4
 from enum import Enum
@@ -18,6 +19,20 @@ class TaskStatus(str, Enum):
     """Task status enumeration."""
     PENDING = "pending"
     COMPLETED = "completed"
+
+
+class TaskPriority(str, Enum):
+    """Task priority levels."""
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+
+
+class RecurrenceFrequency(str, Enum):
+    """Recurrence frequency options."""
+    DAILY = "daily"
+    WEEKLY = "weekly"
+    MONTHLY = "monthly"
 
 
 class Task(SQLModel, table=True):
@@ -74,6 +89,19 @@ class Task(SQLModel, table=True):
         default_factory=datetime.utcnow,
         nullable=False
     )
+
+    # Priority & Organization
+    priority: Optional[TaskPriority] = Field(default=None)
+    tags: Optional[List[str]] = Field(default=None, sa_column=Column(JSON))
+
+    # Due Dates & Reminders
+    due_date: Optional[datetime] = Field(default=None)
+
+    # Recurrence
+    recurrence_frequency: Optional[RecurrenceFrequency] = Field(default=None)
+    recurrence_interval: int = Field(default=1)
+    recurrence_end_date: Optional[datetime] = Field(default=None)
+    parent_task_id: Optional[UUID] = Field(default=None, foreign_key="tasks.id")
 
     # Relationships
     # user: Optional[User] = Relationship(back_populates="tasks")  # Disabled for MVP

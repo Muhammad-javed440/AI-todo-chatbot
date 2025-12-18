@@ -1,0 +1,79 @@
+openapi: 3.1.0
+info:
+  title: Voice API
+  description: Speech-to-text and text-to-speech endpoints
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8000/api
+
+security:
+  - bearerAuth: []
+
+paths:
+  /voice/stt:
+    post:
+      summary: Speech to text
+      operationId: speechToText
+      tags: [Voice]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                language:
+                  type: string
+                  enum: [en, ur]
+      responses:
+        '200':
+          description: Transcribed text
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text:
+                    type: string
+                  confidence:
+                    type: number
+                  language:
+                    type: string
+
+  /voice/tts:
+    post:
+      summary: Text to speech
+      operationId: textToSpeech
+      tags: [Voice]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  type: string
+                language:
+                  type: string
+                  enum: [en, ur]
+      responses:
+        '200':
+          description: Audio file
+          content:
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer

@@ -30,35 +30,35 @@ export function ChatMessage({ message, language }: ChatMessageProps) {
   return (
     <div
       className={clsx(
-        'flex gap-3 mb-4',
+        'flex gap-3 animate-fade-in',
         isUser ? 'justify-end' : 'justify-start'
       )}
       dir={isRTL ? 'rtl' : 'ltr'}
     >
       {/* Avatar */}
       {!isUser && (
-        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
-          <Bot className="w-5 h-5 text-white" />
+        <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg ring-2 ring-indigo-100">
+          <Bot className="w-6 h-6 text-white" />
         </div>
       )}
 
       {/* Message Content */}
       <div
         className={clsx(
-          'max-w-[70%] rounded-lg px-4 py-2',
+          'max-w-[75%] sm:max-w-[70%] rounded-2xl px-5 py-3 shadow-lg',
           isUser
-            ? 'bg-blue-600 text-white'
-            : 'bg-gray-100 text-gray-900 border border-gray-200'
+            ? 'bg-gradient-to-br from-indigo-500 to-purple-500 text-white'
+            : 'bg-white border-2 border-gray-100 text-gray-900'
         )}
       >
-        <p className={clsx('text-sm whitespace-pre-wrap', isRTL && 'text-right')}>
+        <p className={clsx('text-sm leading-relaxed whitespace-pre-wrap', isRTL && 'text-right')}>
           {message.content}
         </p>
         {message.timestamp && (
           <p
             className={clsx(
-              'text-xs mt-1',
-              isUser ? 'text-blue-100' : 'text-gray-500',
+              'text-xs mt-2 font-medium',
+              isUser ? 'text-indigo-100' : 'text-gray-500',
               isRTL && 'text-right'
             )}
           >
@@ -69,8 +69,8 @@ export function ChatMessage({ message, language }: ChatMessageProps) {
 
       {/* User Avatar */}
       {isUser && (
-        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center">
-          <User className="w-5 h-5 text-white" />
+        <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-lg ring-2 ring-emerald-100">
+          <User className="w-6 h-6 text-white" />
         </div>
       )}
     </div>

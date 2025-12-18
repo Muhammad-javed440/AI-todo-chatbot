@@ -20,9 +20,16 @@ class Settings(BaseSettings):
     # OpenAI (for STT/TTS only)
     openai_api_key: str = Field(..., env="OPENAI_API_KEY")
 
+    # Anthropic Claude (for chat completions)
+    anthropic_api_key: str = Field(default="", env="ANTHROPIC_API_KEY")
+    anthropic_model: str = Field(default="claude-3-5-sonnet-20241022", env="ANTHROPIC_MODEL")
+
     # Google Gemini (for chat completions via OpenAI-compatible endpoint)
     gemini_api_key: str = Field(..., env="GEMINI_API_KEY")
     gemini_model: str = Field(default="gemini-2.0-flash", env="GEMINI_MODEL")
+
+    # AI Provider Selection
+    ai_provider: str = Field(default="gemini", env="AI_PROVIDER")
 
     # Session
     session_secret: str = Field(..., env="SESSION_SECRET")

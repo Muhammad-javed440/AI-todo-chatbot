@@ -1,5 +1,5 @@
 """
-Intent recognition using Gemini AI.
+Intent recognition using AI (Anthropic Claude or Gemini).
 Classifies user messages into task management intents.
 """
 from typing import Dict, Any, List, Optional
@@ -8,7 +8,9 @@ import logging
 import json
 
 from src.integrations.gemini_client import gemini_service
+from src.integrations.anthropic_client import anthropic_service
 from src.ai.prompts import get_intent_prompt
+from src.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -24,11 +26,20 @@ class Intent(str, Enum):
 
 
 class IntentRecognizer:
-    """Recognizes user intents using Gemini AI."""
+    """Recognizes user intents using configured AI provider (Anthropic Claude or Gemini)."""
 
     def __init__(self):
         """Initialize the intent recognizer."""
         self.system_prompt = get_intent_prompt()
+        self.ai_service = self._get_ai_service()
+        logger.info(f"IntentRecognizer initialized with provider: {settings.ai_provider}")
+
+    def _get_ai_service(self):
+        """Get the configured AI service."""
+        if settings.ai_provider == "anthropic":
+            return anthropic_service
+        else:
+            return gemini_service
 
     async def recognize(
         self,
@@ -55,11 +66,11 @@ class IntentRecognizer:
             >>> result["entities"]["title"]  # "buy groceries"
         """
         try:
-            # Build messages for Gemini
+            # Build messages for AI
             messages = self._build_messages(user_message, conversation_history)
 
-            # Call Gemini
-            response = await gemini_service.chat_completion(
+            # Call configured AI service
+            response = await self.ai_service.chat_completion(
                 messages=messages,
                 temperature=0.3,  # Lower temperature for more consistent classification
                 max_tokens=500

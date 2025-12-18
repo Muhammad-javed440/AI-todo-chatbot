@@ -16,6 +16,7 @@ interface TaskListProps {
   error?: string | null;
   onComplete: (id: string) => void;
   onDelete: (id: string) => void;
+  onEdit?: (task: Task) => void;
   language: 'en' | 'ur';
   filter?: 'all' | 'pending' | 'completed';
 }
@@ -26,6 +27,7 @@ export function TaskList({
   error,
   onComplete,
   onDelete,
+  onEdit,
   language,
   filter = 'all',
 }: TaskListProps) {
@@ -110,6 +112,7 @@ export function TaskList({
                 task={task}
                 onComplete={onComplete}
                 onDelete={onDelete}
+                onEdit={onEdit}
                 language={language}
               />
             ))}
@@ -130,6 +133,7 @@ export function TaskList({
                 task={task}
                 onComplete={onComplete}
                 onDelete={onDelete}
+                onEdit={onEdit}
                 language={language}
               />
             ))}

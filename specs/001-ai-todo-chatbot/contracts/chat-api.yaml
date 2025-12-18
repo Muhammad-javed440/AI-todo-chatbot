@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info:
+  title: Chat API
+  description: Natural language conversational interface for task management
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8000/api
+
+security:
+  - bearerAuth: []
+
+paths:
+  /chat/message:
+    post:
+      summary: Send chat message
+      operationId: sendMessage
+      tags: [Chat]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message, session_id]
+              properties:
+                message:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000
+                session_id:
+                  type: string
+                language:
+                  type: string
+                  enum: [en, ur]
+                  nullable: true
+      responses:
+        '200':
+          description: AI response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    type: string
+                  language:
+                    type: string
+                    enum: [en, ur]
+                  intent:
+                    type: string
+                  task_ids:
+                    type: array
+                    items:
+                      type: string
+                      format: uuid
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer

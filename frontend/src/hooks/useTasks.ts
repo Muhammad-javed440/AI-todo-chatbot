@@ -69,17 +69,37 @@ export function useTasks(initialStatus?: 'pending' | 'completed') {
   const completeTask = useCallback(async (id: string): Promise<Task | null> => {
     try {
       setError(null);
-      const completedTask = await taskService.completeTask(id);
-      setTasks((prev) =>
-        prev.map((task) => (task.id === id ? completedTask : task))
-      );
-      return completedTask;
+
+      // Check if task is recurring
+      const task = tasks.find(t => t.id === id);
+
+      if (task?.recurrence_frequency) {
+        // Use recurring endpoint
+        const result = await taskService.completeRecurringTask(id);
+
+        if (result) {
+          // Update completed task and add next instance
+          setTasks(prev => {
+            const updated = prev.map(t => t.id === id ? result.completed : t);
+            return result.next ? [...updated, result.next] : updated;
+          });
+          return result.completed;
+        }
+        return null;
+      } else {
+        // Regular completion
+        const completedTask = await taskService.completeTask(id);
+        setTasks((prev) =>
+          prev.map((task) => (task.id === id ? completedTask : task))
+        );
+        return completedTask;
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to complete task');
       console.error('Error completing task:', err);
       return null;
     }
-  }, []);
+  }, [tasks]);
 
   /**
    * Delete a task.
